@@ -1,0 +1,2 @@
+# Build artifacts and caches created by debian/rules.
+extend-diff-ignore = "^(build|debian/\.go(cache|path))/"

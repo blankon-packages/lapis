@@ -1,0 +1,70 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+include /usr/share/dpkg/pkg-info.mk
+
+# Offline build against the vendored modules with the archive's Go.
+export GOTOOLCHAIN := local
+export GOFLAGS := -mod=vendor -trimpath -buildvcs=false
+export GOPROXY := off
+export CGO_ENABLED := 0
+export GOOS := linux
+export GOARCH := $(DEB_HOST_ARCH)
+export GOCACHE := $(CURDIR)/debian/.gocache
+export GOPATH := $(CURDIR)/debian/.gopath
+
+HWC_DIR := internal/hwchook
+HWC_ARCHS := x86_64 aarch64
+
+%:
+	dh $@
+
+# Rebuild the Android-side composer hook (embedded into the binary) from
+# csrc/hook.c; same recipe as upstream's internal/hwchook/build.sh.
+build/hwc/libdl-%.so:
+	mkdir -p build/hwc
+	printf 'void dladdr(void){}\nvoid dlopen(void){}\nvoid dlsym(void){}\n' > build/hwc/stub.c
+	clang --target=$*-linux-android29 -fPIC -shared -nostdlib -fuse-ld=lld \
+	  -Wl,-soname,libdl.so -o $@ build/hwc/stub.c
+
+$(HWC_DIR)/liblapis_hwc-%.so: build/hwc/libdl-%.so
+	mkdir -p build/hwc/$*
+	cp $< build/hwc/$*/libdl.so
+	clang --target=$*-linux-android29 -O2 -fPIC -shared -nostdlib -ffreestanding -fno-builtin \
+	  -fno-stack-protector -fvisibility=default -fuse-ld=lld \
+	  -Wl,-soname,liblapis_hwc.so -Wl,-z,now -Wl,-z,relro -Wl,--hash-style=both \
+	  -Wl,--build-id=none -Lbuild/hwc/$* -ldl -o $@ $(HWC_DIR)/csrc/hook.c
+
+override_dh_auto_build: $(foreach a,$(HWC_ARCHS),$(HWC_DIR)/liblapis_hwc-$(a).so)
+	go build -ldflags "-B gobuildid -X main.version=$(DEB_VERSION_UPSTREAM)" \
+	  -o build/lapis ./cmd/lapis
+	# Render the systemd units for a packaged install.
+ifeq ($(DEB_BUILD_ARCH),$(DEB_HOST_ARCH))
+	./build/lapis units -bin /usr/bin/lapis -out build/root
+else
+	GOARCH=$(DEB_BUILD_ARCH) go run ./cmd/lapis units -bin /usr/bin/lapis -out build/root
+endif
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	# Tests that need root, binder or a running systemd skip themselves.
+	go test ./...
+endif
+
+override_dh_auto_install:
+	install -Dm755 build/lapis debian/lapis/usr/bin/lapis
+
+# Only the control socket is enabled and started. The Android, network and
+# binder services are started on demand by lapis itself; stop them when the
+# package is removed, but leave a running Android alone on upgrades.
+override_dh_installsystemd:
+	dh_installsystemd lapis-control.socket
+	dh_installsystemd --no-enable --no-start --no-stop-on-upgrade \
+	  lapis-android.service lapis-net.service lapis-binder.service
+
+# dwz cannot read the DWARF 5 that the Go linker emits.
+override_dh_dwz:
+
+override_dh_auto_clean:
+	rm -rf build debian/.gocache debian/.gopath
+	rm -f $(foreach a,$(HWC_ARCHS),$(HWC_DIR)/liblapis_hwc-$(a).so)

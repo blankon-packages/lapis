@@ -1,0 +1,105 @@
+.TH LAPIS 1 "December 2026" "lapis 0.7.0" "User Commands"
+.SH NAME
+lapis \- run Android in a systemd\-nspawn container
+.SH SYNOPSIS
+.B lapis
+.I command
+.RI [ arguments ...]
+.SH DESCRIPTION
+.B lapis
+runs LineageOS\-based Android images in a systemd\-nspawn container on the
+host kernel. Each Android app gets its own Wayland window. Desktop users
+talk to lapis through the control socket
+.IR /run/lapis/control.sock ,
+which is activated by
+.BR lapis\-control.socket .
+.SH SETUP COMMANDS (ROOT)
+.TP
+.B doctor
+Check whether this host can run Android.
+.TP
+.BR init " [" \-type " GAPPS|VANILLA] [" \-force ]
+Download the Android images into
+.IR /var/lib/lapis/images .
+.TP
+.B upgrade
+Download newer images.
+.TP
+.B version
+Print the lapis version.
+.TP
+.BR install " and " uninstall
+Install or remove a standalone copy of lapis and its units. Not needed, and
+not to be used, with the Debian package.
+.SH DAILY USE
+.TP
+.BR "session start" " | " "session stop"
+Start Android for this Wayland session (in the foreground), or stop it.
+Usually run as
+.BR "systemctl \-\-user start lapis\-session" .
+.TP
+.B restart
+Restart Android (the lapis\-session unit).
+.TP
+.B status
+Show the state of Android.
+.TP
+.BR "app list" " | " "app packages"
+List launchable apps, or installed packages with their version codes.
+.TP
+.BI "app launch " package
+Launch an app.
+.TP
+.BI "app intent " "action uri"
+Send an intent.
+.TP
+.BI "app install " file.apk
+Install or update an app.
+.TP
+.BI "app uninstall " package
+Remove an app.
+.TP
+.B show\-full\-ui
+Show the whole Android desktop in one window.
+.TP
+.BR display " [tablet|phone|" \fIdpi\fR "|maximized|freeform|fit|full]"
+Show or (as root) set the layout.
+.TP
+.BR freeze " | " unfreeze
+Freeze or thaw the container.
+.TP
+.BI "prop get " name
+Read an Android system property.
+.SH EXTRAS AND TOOLS
+.TP
+.B adb connect
+Authorize this user's adb key and connect.
+.TP
+.BR "extras list" " | " "extras install" " \fIid\fR | " "extras remove" " \fIid\fR"
+Manage ARM translation (libhoudini or libndk); root only.
+.SH DEBUGGING (ROOT)
+.TP
+.RI "shell [" command ...]
+Run a shell inside Android.
+.TP
+.RI "logcat [" args ...]
+Show the Android log.
+.TP
+.B gapps\-id
+Print the GSF id for Play certification.
+.TP
+.BR "debug services" " | " "debug call" " ... | " "debug app\-id" " ..."
+Low\-level binder and window debugging.
+.SH FILES
+.TP
+.I /var/lib/lapis/lapis.toml
+Configuration.
+.TP
+.I /var/lib/lapis/images
+Downloaded Android images.
+.TP
+.I /usr/share/doc/lapis/README.Debian
+First\-time setup on Debian.
+.SH SEE ALSO
+.BR systemd\-nspawn (1),
+.BR adb (1)

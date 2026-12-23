@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+# On purge, delete the downloaded images and Android user data, unless
+# something is still mounted below /var/lib/lapis (a running container).
+if [ "$1" = purge ] && [ -d /var/lib/lapis ]; then
+	if grep -q ' /var/lib/lapis[/ ]' /proc/self/mountinfo 2>/dev/null; then
+		echo "lapis: /var/lib/lapis still has mounts; not removing it" >&2
+	else
+		rm -rf /var/lib/lapis
+	fi
+	rm -rf /run/lapis
+fi
+
+#DEBHELPER#
+
+exit 0

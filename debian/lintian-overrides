@@ -1,0 +1,2 @@
+# Only in the setup hint printed after installation, not a call.
+lapis: maintainer-script-calls-systemctl [postinst:*]

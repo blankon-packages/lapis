@@ -1,0 +1,34 @@
+Source: lapis
+Section: utils
+Maintainer: Herpiko Dwi Aguno <herpiko@gmail.com>
+Build-Depends: debhelper-compat (= 14),
+               clang,
+               golang-go (>= 2:1.27~),
+               lld,
+Standards-Version: 4.7.4
+Homepage: https://github.com/igos-nusantara/lapis
+Vcs-Browser: https://github.com/blankon-packages/lapis
+Vcs-Git: https://github.com/blankon-packages/lapis.git
+
+Package: lapis
+Architecture: amd64 arm64
+Depends: kmod,
+         systemd (>= 250),
+         systemd-container,
+         ${misc:Depends},
+Recommends: adb,
+            wl-clipboard,
+Description: Android with Google Play in a systemd-nspawn container
+ lapis runs LineageOS-based Android images in a systemd-nspawn container on
+ the host kernel. Each Android app gets its own Wayland window on the
+ desktop, with GPU acceleration through the host's Mesa render node and
+ audio through PipeWire or PulseAudio.
+ .
+ Features include optional Google Play services (GAPPS image), ARM
+ translation for ARM-only apps, application menu integration, desktop
+ notifications, clipboard sync, adb access and automatic freezing on
+ suspend.
+ .
+ The host side is a single Go binary plus a few systemd units; it needs a
+ kernel with binder support (the binder_linux module) and a Wayland session.
+ Android images (about 1.3 GB) are downloaded with "lapis init".
