@@ -27,7 +27,7 @@ build/hwc/libdl-%.so:
 	clang --target=$*-linux-android29 -fPIC -shared -nostdlib -fuse-ld=lld \
 	  -Wl,-soname,libdl.so -o $@ build/hwc/stub.c
 
-$(HWC_DIR)/liblapis_hwc-%.so: build/hwc/libdl-%.so
+$(HWC_DIR)/liblapis_hwc-%.so: build/hwc/libdl-%.so FORCE
 	mkdir -p build/hwc/$*
 	cp $< build/hwc/$*/libdl.so
 	clang --target=$*-linux-android29 -O2 -fPIC -shared -nostdlib -ffreestanding -fno-builtin \
@@ -35,7 +35,19 @@ $(HWC_DIR)/liblapis_hwc-%.so: build/hwc/libdl-%.so
 	  -Wl,-soname,liblapis_hwc.so -Wl,-z,now -Wl,-z,relro -Wl,--hash-style=both \
 	  -Wl,--build-id=none -Lbuild/hwc/$* -ldl -o $@ $(HWC_DIR)/csrc/hook.c
 
-override_dh_auto_build: $(foreach a,$(HWC_ARCHS),$(HWC_DIR)/liblapis_hwc-$(a).so)
+# Keep upstream's prebuilt copies so clean can put them back.
+build/hwc/upstream.stamp:
+	mkdir -p build/hwc/upstream
+	cp -p $(HWC_DIR)/liblapis_hwc-*.so build/hwc/upstream/ 2>/dev/null || true
+	touch $@
+
+$(foreach a,$(HWC_ARCHS),$(HWC_DIR)/liblapis_hwc-$(a).so): build/hwc/upstream.stamp
+
+vendor/modules.txt:
+	rm -rf vendor
+	cp -a debian/vendor vendor
+
+override_dh_auto_build: vendor/modules.txt $(foreach a,$(HWC_ARCHS),$(HWC_DIR)/liblapis_hwc-$(a).so)
 	go build -ldflags "-B gobuildid -X main.version=$(DEB_VERSION_UPSTREAM)" \
 	  -o build/lapis ./cmd/lapis
 	# Render the systemd units for a packaged install.
@@ -47,8 +59,10 @@ endif
 
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
-	# Tests that need root, binder or a running systemd skip themselves.
-	go test ./...
+	# Tests that need root, binder or a running systemd skip themselves. The
+	# download tests need a loopback HTTP server, which network-less build
+	# chroots may not have.
+	go test -skip '^(TestDownloadResumeAndExtract|TestSlowMirrorIsRetried|TestServerErrorIsRetried)$$' ./...
 endif
 
 override_dh_auto_install:
@@ -66,5 +80,7 @@ override_dh_installsystemd:
 override_dh_dwz:
 
 override_dh_auto_clean:
-	rm -rf build debian/.gocache debian/.gopath
-	rm -f $(foreach a,$(HWC_ARCHS),$(HWC_DIR)/liblapis_hwc-$(a).so)
+	if [ -d build/hwc/upstream ]; then cp -p build/hwc/upstream/*.so $(HWC_DIR)/ 2>/dev/null || true; fi
+	rm -rf build vendor debian/.gocache debian/.gopath
+
+.PHONY: FORCE

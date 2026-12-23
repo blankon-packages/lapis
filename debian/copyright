@@ -2,69 +2,68 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: lapis
 Upstream-Contact: Eka Tresna Irawan <anak10thn@gmail.com>
 Source: https://github.com/igos-nusantara/lapis
-Files-Excluded:
- internal/hwchook/liblapis_hwc-*.so
- .claude
-Comment: The prebuilt Android libraries are removed and rebuilt from
- internal/hwchook/csrc/hook.c during the package build.
+Comment: The prebuilt Android libraries in internal/hwchook are rebuilt
+ from internal/hwchook/csrc/hook.c during the package build. debian/vendor
+ holds the Go modules lapis needs (see debian/update-vendor.sh).
 
 Files: *
 Copyright: 2026 Eka Tresna Irawan
 License: Expat
 
-Files: vendor/github.com/BurntSushi/toml/*
+Files: debian/*
+Copyright: 2026 Herpiko Dwi Aguno <herpiko@gmail.com>
+License: Expat
+
+Files: debian/vendor/github.com/BurntSushi/toml/*
 Copyright: 2013 TOML authors
 License: Expat
 
-Files: vendor/github.com/godbus/dbus/*
+Files: debian/vendor/github.com/godbus/dbus/*
 Copyright: 2013 Georg Reinke <guelfey@gmail.com>, Google
 License: BSD-2-clause
 
-Files: vendor/github.com/google/go-cmp/*
+Files: debian/vendor/github.com/google/go-cmp/*
 Copyright: 2017 The Go Authors
 License: BSD-3-clause
 
-Files: vendor/github.com/google/nftables/*
-       vendor/github.com/vishvananda/netlink/*
-       vendor/github.com/vishvananda/netns/*
+Files: debian/vendor/github.com/google/nftables/*
+       debian/vendor/github.com/vishvananda/netlink/*
+       debian/vendor/github.com/vishvananda/netns/*
 Copyright: Google LLC
            2014 Vishvananda Ishaya
            2014 Docker, Inc.
 License: Apache-2.0
 
-Files: vendor/github.com/insomniacslk/dhcp/*
+Files: debian/vendor/github.com/insomniacslk/dhcp/*
 Copyright: 2018 Andrea Barberio
 License: BSD-3-clause
 
-Files: vendor/github.com/josharian/native/*
+Files: debian/vendor/github.com/josharian/native/*
 Copyright: 2020 Josh Bleecher Snyder
 License: Expat
 
-Files: vendor/github.com/mdlayher/netlink/*
-       vendor/github.com/mdlayher/socket/*
+Files: debian/vendor/github.com/mdlayher/netlink/*
+       debian/vendor/github.com/mdlayher/socket/*
 Copyright: 2016-2022 Matt Layher
 License: Expat
 
-Files: vendor/github.com/miekg/dns/*
+Files: debian/vendor/github.com/miekg/dns/*
 Copyright: 2009 The Go Authors
            2011 Miek Gieben
 License: BSD-3-clause
 
-Files: vendor/github.com/pierrec/lz4/*
+Files: debian/vendor/github.com/pierrec/lz4/*
 Copyright: 2015 Pierre Curto
 License: BSD-3-clause
 
-Files: vendor/github.com/u-root/uio/*
+Files: debian/vendor/github.com/u-root/uio/*
 Copyright: 2012-2021 u-root Authors
 License: BSD-3-clause
 
-Files: vendor/golang.org/x/*
+Files: debian/vendor/golang.org/x/*
 Copyright: 2009 The Go Authors
 License: BSD-3-clause
 
-Files: debian/*
-Copyright: 2026 Herpiko Dwi Aguno <herpiko@gmail.com>
-License: Expat
 
 License: Expat
  Permission is hereby granted, free of charge, to any person obtaining a copy

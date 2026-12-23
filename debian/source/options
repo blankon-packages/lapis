@@ -1,2 +1,4 @@
-# Build artifacts and caches created by debian/rules.
-extend-diff-ignore = "^(build|debian/\.go(cache|path))/"
+# Build artifacts and caches created by debian/rules, the vendor tree copied
+# from debian/vendor, and the Android libraries rebuilt from hook.c.
+extend-diff-ignore = "^(build|vendor|debian/\.go(cache|path))/"
+extend-diff-ignore = "^internal/hwchook/liblapis_hwc-[^/]*\.so$"
