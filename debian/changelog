@@ -1,3 +1,10 @@
+lapis (0.7.0-3) unstable; urgency=medium
+
+  * Restore Priority: optional in the source stanza; reprepro reads it
+    from debian/control when including the .dsc.
+
+ -- Herpiko Dwi Aguno <herpiko@gmail.com>  Wed, 23 Dec 2026 12:20:07 +0700
+
 lapis (0.7.0-2) unstable; urgency=medium
 
   * Rebuild: 0.7.0-1 is already in the sinambung repository.

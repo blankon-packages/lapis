@@ -1,5 +1,6 @@
 Source: lapis
 Section: utils
+Priority: optional
 Maintainer: Herpiko Dwi Aguno <herpiko@gmail.com>
 Build-Depends: debhelper-compat (= 14),
                clang,
