@@ -67,6 +67,8 @@ endif
 
 override_dh_auto_install:
 	install -Dm755 build/lapis debian/lapis/usr/bin/lapis
+	install -Dm644 debian/lapis-android-binder-misc.conf \
+	  debian/lapis/usr/lib/systemd/system/lapis-android.service.d/debian-binder-misc.conf
 
 # Only the control socket is enabled and started. The Android, network and
 # binder services are started on demand by lapis itself; stop them when the
